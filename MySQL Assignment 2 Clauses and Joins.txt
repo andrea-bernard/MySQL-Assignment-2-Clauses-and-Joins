@@ -1,0 +1,96 @@
+-- MySQL Assignment 2 - Querying Data
+USE employee;
+
+-- Clear old rows
+DELETE FROM Employees   WHERE employee_id   > 0;
+DELETE FROM Departments WHERE department_id > 0;
+DELETE FROM Location    WHERE location_id   > 0;
+ALTER TABLE Location AUTO_INCREMENT = 1;
+
+-- Insert data
+INSERT INTO Departments VALUES
+(1,'HR'),(2,'Finance'),(3,'IT'),(4,'Marketing'),(5,'Legal');
+
+INSERT INTO Location (location) VALUES
+('Chennai'),('Bengaluru'),('Mumbai'),('Delhi');
+
+INSERT INTO Employees
+(employee_id, employee_name, gender, age, hire_date, designation, department_id, location_id, salary)
+VALUES
+(101,'Asha','F',28,'2015-06-15','Financial Analyst',2,1,62000.00),
+(102,'Ravi','M',35,'2014-03-10','Finance Manager',2,2,85000.00),
+(103,'Meena','F',26,'2018-01-20','Data Analyst',3,2,48000.00),
+(104,'Karthik','M',31,'2016-09-05','Software Engineer',3,1,72000.00),
+(105,'Priya','F',24,'2018-04-12','Business Analyst',3,3,45000.00),
+(106,'Suresh','M',40,'2012-11-30','HR Manager',1,1,90000.00),
+(107,'Divya','F',29,'2018-07-25',NULL,4,3,52000.00),
+(108,'Arun','M',33,'2017-02-14','Marketing Executive',4,2,40000.00),
+(109,'Lakshmi','F',27,'2018-09-09','Data Analyst',3,1,55000.00),
+(110,'Vijay','M',38,'2013-08-19','Senior Analyst',2,3,95000.00),
+(111,'Sneha','F',25,'2018-12-01','Software Engineer',3,2,50000.00),
+(112,'Rahul','M',30,'2015-12-20','Accountant',2,1,62000.00),
+(113,'Nisha','F',32,'2018-02-02','HR Executive',1,2,42000.00);
+
+-- 1. Distinct salaries
+SELECT DISTINCT salary FROM Employees;
+
+-- 2. Aliases
+SELECT employee_name, age AS Employee_Age, salary AS Employee_Salary FROM Employees;
+
+-- 3. Where clause
+SELECT * FROM Employees WHERE salary > 50000 AND hire_date < '2016-01-01';
+SELECT * FROM Employees WHERE designation IS NULL;
+UPDATE Employees SET designation = 'Data Scientist' WHERE designation IS NULL AND employee_id > 0;
+
+-- ORDER BY
+SELECT * FROM Employees ORDER BY department_id ASC, salary DESC;
+
+-- LIMIT
+SELECT * FROM Employees WHERE YEAR(hire_date) = 2018 ORDER BY hire_date ASC LIMIT 5;
+
+-- Aggregate functions
+SELECT SUM(e.salary) AS total_finance_salary
+FROM Employees e
+INNER JOIN Departments d ON e.department_id = d.department_id
+WHERE d.department_name = 'Finance';
+
+SELECT MIN(age) AS minimum_age FROM Employees;
+
+-- GROUP BY
+SELECT l.location, MAX(e.salary) AS max_salary
+FROM Employees e
+INNER JOIN Location l ON e.location_id = l.location_id
+GROUP BY l.location;
+
+SELECT designation, AVG(salary) AS average_salary
+FROM Employees
+WHERE designation LIKE '%Analyst%'
+GROUP BY designation;
+
+-- HAVING
+SELECT d.department_name, COUNT(e.employee_id) AS total_employees
+FROM Departments d
+LEFT JOIN Employees e ON d.department_id = e.department_id
+GROUP BY d.department_id, d.department_name
+HAVING COUNT(e.employee_id) < 3;
+
+SELECT l.location, AVG(e.age) AS average_age
+FROM Employees e
+INNER JOIN Location l ON e.location_id = l.location_id
+WHERE e.gender = 'F'
+GROUP BY l.location
+HAVING AVG(e.age) < 30;
+
+-- Joins
+SELECT e.employee_name, e.designation, d.department_name
+FROM Employees e
+INNER JOIN Departments d ON e.department_id = d.department_id;
+
+SELECT d.department_name, COUNT(e.employee_id) AS total_employees
+FROM Departments d
+LEFT JOIN Employees e ON d.department_id = e.department_id
+GROUP BY d.department_id, d.department_name;
+
+SELECT l.location, e.employee_name
+FROM Employees e
+RIGHT JOIN Location l ON e.location_id = l.location_id;
